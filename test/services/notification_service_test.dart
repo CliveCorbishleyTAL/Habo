@@ -142,5 +142,96 @@ void main() {
             returnsNormally);
       });
     });
+
+    group('Recurring habits notifications', () {
+      test('should handle recurring habit with notifyDaysBefore', () {
+        final recurringHabit = Habit(
+          habitData: HabitData(
+            id: 10,
+            position: 0,
+            title: 'Weekly Habit',
+            twoDayRule: false,
+            cue: '',
+            routine: '',
+            reward: '',
+            showReward: false,
+            advanced: false,
+            events: SplayTreeMap<DateTime, List>(),
+            notification: true,
+            notTime: const TimeOfDay(hour: 9, minute: 0),
+            sanction: '',
+            showSanction: false,
+            accountant: '',
+            frequencyDays: 7,
+            startDate: DateTime.now(),
+            flexibleSchedule: false,
+            notifyDaysBefore: 1,
+          ),
+        );
+
+        expect(
+            () => notificationService.resetNotifications([recurringHabit]),
+            returnsNormally);
+      });
+
+      test('should handle daily habit (default frequency)', () {
+        final dailyHabit = Habit(
+          habitData: HabitData(
+            id: 11,
+            position: 0,
+            title: 'Daily Habit',
+            twoDayRule: false,
+            cue: '',
+            routine: '',
+            reward: '',
+            showReward: false,
+            advanced: false,
+            events: SplayTreeMap<DateTime, List>(),
+            notification: true,
+            notTime: const TimeOfDay(hour: 9, minute: 0),
+            sanction: '',
+            showSanction: false,
+            accountant: '',
+            frequencyDays: 1,
+          ),
+        );
+
+        expect(dailyHabit.habitData.isDaily, true);
+        expect(dailyHabit.habitData.isRecurring, false);
+        expect(
+            () => notificationService.resetNotifications([dailyHabit]),
+            returnsNormally);
+      });
+
+      test('should handle recurring habit without advance notifications', () {
+        final recurringHabit = Habit(
+          habitData: HabitData(
+            id: 12,
+            position: 0,
+            title: 'Every 3 Days',
+            twoDayRule: false,
+            cue: '',
+            routine: '',
+            reward: '',
+            showReward: false,
+            advanced: false,
+            events: SplayTreeMap<DateTime, List>(),
+            notification: true,
+            notTime: const TimeOfDay(hour: 9, minute: 0),
+            sanction: '',
+            showSanction: false,
+            accountant: '',
+            frequencyDays: 3,
+            startDate: DateTime.now(),
+            notifyDaysBefore: 0, // Only notify on scheduled day
+          ),
+        );
+
+        expect(recurringHabit.habitData.notifyDaysBefore, 0);
+        expect(
+            () => notificationService.resetNotifications([recurringHabit]),
+            returnsNormally);
+      });
+    });
   });
 }

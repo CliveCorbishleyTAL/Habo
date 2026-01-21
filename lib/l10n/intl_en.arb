@@ -343,5 +343,25 @@
     "haboSyncComingSoon": "Coming Soon",
     "haboSyncDescription": "Sync your habits across all your devices with Habo's end-to-end encrypted cloud service.",
     "haboSyncLearnMore": "Learn more at habo.space/sync",
-    "habitsToday": "Habits today"
+    "habitsToday": "Habits today",
+    "frequency": "Frequency",
+    "daily": "Daily",
+    "everyXDays": "Every {days} days",
+    "@everyXDays": {
+      "placeholders": {
+        "days": {
+          "type": "int"
+        }
+      }
+    },
+    "startDate": "Start date",
+    "shiftScheduleOnEarlyCompletion": "Shift schedule on early completion",
+    "shiftScheduleDescription": "When enabled, completing a habit early will shift future scheduled dates forward.",
+    "fixedSchedule": "Fixed schedule",
+    "fixedScheduleDescription": "The schedule stays fixed to the original pattern regardless of when you complete the habit.",
+    "notifyDaysBefore": "Notify days before",
+    "notifyDaysBeforeDescription": "Get a reminder this many days before the scheduled day. Set to 0 to only notify on the day.",
+    "notScheduledForThisDay": "This habit is not scheduled for this day.",
+    "scheduledDatesPreview": "Scheduled dates preview",
+    "nextScheduledDates": "Next scheduled dates:"
   }

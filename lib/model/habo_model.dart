@@ -14,7 +14,7 @@ import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart' as ffi;
 
 class HaboModel {
-  static const _dbVersion = 8;
+  static const _dbVersion = 9;
   Database? _db;
 
   Database get db {
@@ -150,6 +150,12 @@ class HaboModel {
               unit: hab['unit'] ?? '',
               categories: categories,
               archived: hab['archived'] == 0 ? false : true,
+              frequencyDays: hab['frequencyDays'] ?? 1,
+              startDate: hab['startDate'] != null
+                  ? DateTime.parse(hab['startDate'])
+                  : DateTime.now(),
+              flexibleSchedule: (hab['flexibleSchedule'] ?? 0) == 0 ? false : true,
+              notifyDaysBefore: hab['notifyDaysBefore'] ?? 0,
             ),
           ),
         );
@@ -253,6 +259,42 @@ class HaboModel {
     )''');
   }
 
+  void _createTableHabitsV9(Batch batch) {
+    batch.execute('DROP TABLE IF EXISTS habits');
+    batch.execute('''CREATE TABLE habits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    position INTEGER,
+    title TEXT,
+    twoDayRule INTEGER,
+    cue TEXT,
+    routine TEXT,
+    reward TEXT,
+    showReward INTEGER,
+    advanced INTEGER,
+    notification INTEGER,
+    notTime TEXT,
+    sanction TEXT,
+    showSanction INTEGER,
+    accountant TEXT,
+    habitType INTEGER DEFAULT 0,
+    targetValue REAL DEFAULT 1.0,
+    partialValue REAL DEFAULT 1.0,
+    unit TEXT DEFAULT '',
+    archived INTEGER DEFAULT 0,
+    frequencyDays INTEGER DEFAULT 1,
+    startDate TEXT,
+    flexibleSchedule INTEGER DEFAULT 0,
+    notifyDaysBefore INTEGER DEFAULT 0
+    )''');
+  }
+
+  void _updateTableHabitsV8toV9(Batch batch) {
+    batch.execute('ALTER TABLE habits ADD COLUMN frequencyDays INTEGER DEFAULT 1');
+    batch.execute('ALTER TABLE habits ADD COLUMN startDate TEXT');
+    batch.execute('ALTER TABLE habits ADD COLUMN flexibleSchedule INTEGER DEFAULT 0');
+    batch.execute('ALTER TABLE habits ADD COLUMN notifyDaysBefore INTEGER DEFAULT 0');
+  }
+
   void _updateTableHabitsV5toV6(Batch batch) {
     batch.execute('ALTER TABLE habits ADD COLUMN archived INTEGER DEFAULT 0');
   }
@@ -329,7 +371,7 @@ class HaboModel {
 
   void _onCreate(Database db, int version) {
     var batch = db.batch();
-    _createTableHabitsV6(batch);
+    _createTableHabitsV9(batch);
     _createTableEventsV4(batch);
     _createTableCategoriesV7(batch); // Use V7 with fontFamily column
     _createTableHabitCategoriesV5(batch);
@@ -377,6 +419,13 @@ class HaboModel {
     // Then handle fontFamily column addition separately (requires async check)
     if (oldVersion <= 7) {
       await _updateTableCategoriesAddFontFamily(db);
+    }
+
+    // Handle recurring habits migration (V8 to V9)
+    if (oldVersion <= 8) {
+      var batchV9 = db.batch();
+      _updateTableHabitsV8toV9(batchV9);
+      await batchV9.commit();
     }
   }
 

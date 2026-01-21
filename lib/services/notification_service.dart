@@ -47,12 +47,43 @@ class NotificationService {
 
           // Only schedule notification if not completed today
           if (!isCompletedToday && !existingIds.contains(data.id)) {
-            notifications.setHabitNotification(
-                data.id!, data.notTime, 'Habo', data.title);
+            // For recurring habits, check if today is a scheduled day or within notify range
+            if (data.isRecurring) {
+              _scheduleRecurringHabitNotification(data.id!, data.notTime, 
+                  'Habo', data.title, data, todayDate);
+            } else {
+              notifications.setHabitNotification(
+                  data.id!, data.notTime, 'Habo', data.title);
+            }
           }
         }
       }
     });
+  }
+
+  /// Schedules notifications for recurring habits, including advance notifications
+  void _scheduleRecurringHabitNotification(int id, TimeOfDay time, 
+      String title, String desc, dynamic habitData, DateTime today) {
+    // Get the next scheduled date from today
+    DateTime? nextScheduled = habitData.getNextScheduledDate(today);
+    if (nextScheduled == null) return;
+
+    // Calculate days until next scheduled date
+    int daysUntilScheduled = nextScheduled.difference(today).inDays;
+
+    // Check if we should notify today based on notifyDaysBefore
+    int notifyDaysBefore = habitData.notifyDaysBefore ?? 0;
+    
+    // For daily habits or if scheduled for today, use regular notification
+    if (habitData.isDaily || habitData.isScheduledForDate(today)) {
+      notifications.setHabitNotification(id, time, title, desc);
+    } else if (daysUntilScheduled <= notifyDaysBefore) {
+      // We're within the advance notification window
+      // Modify the notification message to indicate upcoming habit
+      String advanceDesc = '$desc (in $daysUntilScheduled days)';
+      notifications.setHabitNotification(id, time, title, advanceDesc);
+    }
+    // If not scheduled and outside notification window, don't schedule
   }
 
   /// Removes notifications for all provided habits

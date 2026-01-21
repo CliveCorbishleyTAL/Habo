@@ -64,6 +64,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m16(version) => "Version ${version}";
 
+  static String m17(days) => "Every ${days} days";
+
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
         "about": MessageLookupByLibrary.simpleMessage("About"),
@@ -179,6 +181,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "cueNumbered": MessageLookupByLibrary.simpleMessage("1. Cue"),
         "currentProgress": m8,
         "currentStreak": MessageLookupByLibrary.simpleMessage("Current streak"),
+        "daily": MessageLookupByLibrary.simpleMessage("Daily"),
         "dan": MessageLookupByLibrary.simpleMessage("Dan"),
         "date": MessageLookupByLibrary.simpleMessage("Date"),
         "defineYourHabits": MessageLookupByLibrary.simpleMessage(
@@ -210,6 +213,7 @@ class MessageLookup extends MessageLookupByLibrary {
         "editHabit": MessageLookupByLibrary.simpleMessage("Edit Habit"),
         "emptyList": MessageLookupByLibrary.simpleMessage("Empty list"),
         "enterAmount": MessageLookupByLibrary.simpleMessage("Enter amount"),
+        "everyXDays": m17,
         "exercise": MessageLookupByLibrary.simpleMessage("Exercise"),
         "fail": MessageLookupByLibrary.simpleMessage("Fail"),
         "failedToDeleteCategory": m10,
@@ -282,6 +286,11 @@ class MessageLookup extends MessageLookupByLibrary {
         "firstDayOfWeek": MessageLookupByLibrary.simpleMessage(
           "First day of the week",
         ),
+        "fixedSchedule": MessageLookupByLibrary.simpleMessage("Fixed schedule"),
+        "fixedScheduleDescription": MessageLookupByLibrary.simpleMessage(
+          "The schedule stays fixed to the original pattern regardless of when you complete the habit.",
+        ),
+        "frequency": MessageLookupByLibrary.simpleMessage("Frequency"),
         "habit": MessageLookupByLibrary.simpleMessage("Habit"),
         "habitArchived": MessageLookupByLibrary.simpleMessage("Habit archived"),
         "habitContract": MessageLookupByLibrary.simpleMessage("Habit contract"),
@@ -344,10 +353,22 @@ class MessageLookup extends MessageLookupByLibrary {
           "Not so successful",
         ),
         "note": MessageLookupByLibrary.simpleMessage("Note"),
+        "notScheduledForThisDay": MessageLookupByLibrary.simpleMessage(
+          "This habit is not scheduled for this day.",
+        ),
         "notificationTime": MessageLookupByLibrary.simpleMessage(
           "Notification time",
         ),
         "notifications": MessageLookupByLibrary.simpleMessage("Notifications"),
+        "notifyDaysBefore": MessageLookupByLibrary.simpleMessage(
+          "Notify days before",
+        ),
+        "notifyDaysBeforeDescription": MessageLookupByLibrary.simpleMessage(
+          "Get a reminder this many days before the scheduled day. Set to 0 to only notify on the day.",
+        ),
+        "nextScheduledDates": MessageLookupByLibrary.simpleMessage(
+          "Next scheduled dates:",
+        ),
         "numericHabit": MessageLookupByLibrary.simpleMessage("Numeric habit"),
         "numericHabitDescription": MessageLookupByLibrary.simpleMessage(
           "Numeric habits let you track progress in increments throughout the day.",
@@ -430,6 +451,16 @@ class MessageLookup extends MessageLookupByLibrary {
         "soundEffects": MessageLookupByLibrary.simpleMessage("Sound effects"),
         "sourceCode":
             MessageLookupByLibrary.simpleMessage("Source code (GitHub)"),
+        "startDate": MessageLookupByLibrary.simpleMessage("Start date"),
+        "shiftScheduleOnEarlyCompletion": MessageLookupByLibrary.simpleMessage(
+          "Shift schedule on early completion",
+        ),
+        "shiftScheduleDescription": MessageLookupByLibrary.simpleMessage(
+          "When enabled, completing a habit early will shift future scheduled dates forward.",
+        ),
+        "scheduledDatesPreview": MessageLookupByLibrary.simpleMessage(
+          "Scheduled dates preview",
+        ),
         "statistics": MessageLookupByLibrary.simpleMessage("Statistics"),
         "successful": MessageLookupByLibrary.simpleMessage("Successful"),
         "targetProgress": m15,

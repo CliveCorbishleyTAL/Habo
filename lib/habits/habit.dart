@@ -46,6 +46,10 @@ class Habit extends StatefulWidget {
       'partialValue': habitData.partialValue,
       'unit': habitData.unit,
       'archived': habitData.archived ? 1 : 0,
+      'frequencyDays': habitData.frequencyDays,
+      'startDate': habitData.startDate.toIso8601String(),
+      'flexibleSchedule': habitData.flexibleSchedule ? 1 : 0,
+      'notifyDaysBefore': habitData.notifyDaysBefore,
     };
   }
 
@@ -79,6 +83,10 @@ class Habit extends StatefulWidget {
       'categories':
           habitData.categories.map((category) => category.toJson()).toList(),
       'archived': habitData.archived ? 1 : 0,
+      'frequencyDays': habitData.frequencyDays,
+      'startDate': habitData.startDate.toIso8601String(),
+      'flexibleSchedule': habitData.flexibleSchedule ? 1 : 0,
+      'notifyDaysBefore': habitData.notifyDaysBefore,
     };
   }
 
@@ -109,6 +117,12 @@ class Habit extends StatefulWidget {
                   .toList()
               : [],
           archived: (json['archived'] ?? 0) != 0 ? true : false,
+          frequencyDays: json['frequencyDays'] ?? 1,
+          startDate: json['startDate'] != null
+              ? DateTime.parse(json['startDate'])
+              : DateTime.now(),
+          flexibleSchedule: (json['flexibleSchedule'] ?? 0) != 0 ? true : false,
+          notifyDaysBefore: json['notifyDaysBefore'] ?? 0,
         );
 
   static SplayTreeMap<DateTime, List> doEvents(Map<String, dynamic> input) {
@@ -255,6 +269,48 @@ class HabitState extends State<Habit> {
     }
   }
 
+  /// Build a day widget for dates that are not scheduled (for recurring habits)
+  Widget _buildNotScheduledDay(BuildContext context, DateTime date, {bool isToday = false}) {
+    return AspectRatio(
+      aspectRatio: 1,
+      child: GestureDetector(
+        onTap: () {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              duration: const Duration(seconds: 2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              content: Text(
+                S.of(context).notScheduledForThisDay,
+                textAlign: TextAlign.center,
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+        child: Container(
+          margin: const EdgeInsets.all(4.0),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: Center(
+            child: Text(
+              date.day.toString(),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.5),
+                fontWeight: isToday ? FontWeight.w900 : FontWeight.normal,
+                fontSize: isToday ? 17 : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -296,6 +352,10 @@ class HabitState extends State<Habit> {
                   Provider.of<SettingsManager>(context).getWeekStartEnum,
               calendarBuilders: CalendarBuilders(
                 defaultBuilder: (context, date, _) {
+                  // Check if this date is scheduled for recurring habits
+                  if (!widget.habitData.isScheduledForDate(date)) {
+                    return _buildNotScheduledDay(context, date);
+                  }
                   return OneDayButton(
                     callback: refresh,
                     parent: this,
@@ -306,6 +366,10 @@ class HabitState extends State<Habit> {
                   );
                 },
                 todayBuilder: (context, date, _) {
+                  // Check if today is scheduled for recurring habits
+                  if (!widget.habitData.isScheduledForDate(date)) {
+                    return _buildNotScheduledDay(context, date, isToday: true);
+                  }
                   return OneDayButton(
                     callback: refresh,
                     parent: this,
@@ -498,11 +562,68 @@ class HabitState extends State<Habit> {
   }
 
   void _updateLastStreak() {
-    if (widget.habitData.twoDayRule == true) {
+    if (widget.habitData.isRecurring) {
+      _updateLastStreakRecurring();
+    } else if (widget.habitData.twoDayRule == true) {
       _updateLastStreakTwoDay();
     } else {
       _updateLastStreakNormal();
     }
+  }
+
+  /// Streak calculation for recurring habits (every X days)
+  void _updateLastStreakRecurring() {
+    int inStreak = 0;
+    final events = widget.habitData.events;
+    final frequency = widget.habitData.frequencyDays;
+    final twoDayRule = widget.habitData.twoDayRule;
+
+    // Get all completion dates (check or 100% progress) in reverse order
+    List<DateTime> completionDates = [];
+    for (var entry in events.entries) {
+      final dayType = entry.value[0] as DayType;
+      bool isCompleted = dayType == DayType.check ||
+          (dayType == DayType.progress &&
+              entry.value.length > 2 &&
+              entry.value[2] >= widget.habitData.targetValue);
+      if (isCompleted) {
+        completionDates.add(entry.key);
+      }
+    }
+
+    if (completionDates.isEmpty) {
+      _streakVisible = false;
+      widget.habitData.streak = 0;
+      return;
+    }
+
+    // Sort in descending order (most recent first)
+    completionDates.sort((a, b) => b.compareTo(a));
+
+    // Count consecutive completions based on frequency
+    DateTime? lastCompletion;
+    for (var completion in completionDates) {
+      if (lastCompletion == null) {
+        // First (most recent) completion
+        inStreak++;
+        lastCompletion = completion;
+      } else {
+        final daysDiff = lastCompletion.difference(completion).inDays;
+        // For recurring habits, gap should be approximately the frequency
+        // Allow some tolerance: with twoDayRule, allow gap of up to frequency + 1
+        final maxGap = twoDayRule ? frequency + 1 : frequency;
+        if (daysDiff <= maxGap && daysDiff > 0) {
+          inStreak++;
+          lastCompletion = completion;
+        } else {
+          // Gap too large, streak is broken
+          break;
+        }
+      }
+    }
+
+    _streakVisible = (inStreak >= 2);
+    widget.habitData.streak = inStreak;
   }
 
   void _updateLastStreakNormal() {

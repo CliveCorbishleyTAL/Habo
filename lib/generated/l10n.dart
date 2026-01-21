@@ -1866,6 +1866,136 @@ class S {
       args: [],
     );
   }
+
+  /// `Frequency`
+  String get frequency {
+    return Intl.message(
+      'Frequency',
+      name: 'frequency',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Daily`
+  String get daily {
+    return Intl.message(
+      'Daily',
+      name: 'daily',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Every {days} days`
+  String everyXDays(int days) {
+    return Intl.message(
+      'Every $days days',
+      name: 'everyXDays',
+      desc: '',
+      args: [days],
+    );
+  }
+
+  /// `Start date`
+  String get startDate {
+    return Intl.message(
+      'Start date',
+      name: 'startDate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Shift schedule on early completion`
+  String get shiftScheduleOnEarlyCompletion {
+    return Intl.message(
+      'Shift schedule on early completion',
+      name: 'shiftScheduleOnEarlyCompletion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `When enabled, completing a habit early will shift future scheduled dates forward.`
+  String get shiftScheduleDescription {
+    return Intl.message(
+      'When enabled, completing a habit early will shift future scheduled dates forward.',
+      name: 'shiftScheduleDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Fixed schedule`
+  String get fixedSchedule {
+    return Intl.message(
+      'Fixed schedule',
+      name: 'fixedSchedule',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The schedule stays fixed to the original pattern regardless of when you complete the habit.`
+  String get fixedScheduleDescription {
+    return Intl.message(
+      'The schedule stays fixed to the original pattern regardless of when you complete the habit.',
+      name: 'fixedScheduleDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Notify days before`
+  String get notifyDaysBefore {
+    return Intl.message(
+      'Notify days before',
+      name: 'notifyDaysBefore',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Get a reminder this many days before the scheduled day. Set to 0 to only notify on the day.`
+  String get notifyDaysBeforeDescription {
+    return Intl.message(
+      'Get a reminder this many days before the scheduled day. Set to 0 to only notify on the day.',
+      name: 'notifyDaysBeforeDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This habit is not scheduled for this day.`
+  String get notScheduledForThisDay {
+    return Intl.message(
+      'This habit is not scheduled for this day.',
+      name: 'notScheduledForThisDay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Scheduled dates preview`
+  String get scheduledDatesPreview {
+    return Intl.message(
+      'Scheduled dates preview',
+      name: 'scheduledDatesPreview',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Next scheduled dates:`
+  String get nextScheduledDates {
+    return Intl.message(
+      'Next scheduled dates:',
+      name: 'nextScheduledDates',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

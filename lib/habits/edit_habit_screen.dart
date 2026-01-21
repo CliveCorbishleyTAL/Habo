@@ -52,6 +52,22 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
   HabitType habitType = HabitType.boolean;
   List<Category> selectedCategories = [];
 
+  // Recurring habit fields
+  int frequencyDays = 1;
+  DateTime startDate = DateTime.now();
+  bool flexibleSchedule = false;
+  int notifyDaysBefore = 0;
+
+  List<DateTime> _getPreviewDates() {
+    List<DateTime> dates = [];
+    DateTime current = startDate;
+    for (int i = 0; i < 5; i++) {
+      dates.add(current);
+      current = current.add(Duration(days: frequencyDays));
+    }
+    return dates;
+  }
+
   Future<void> setNotificationTime(BuildContext context) async {
     TimeOfDay? selectedTime;
     TimeOfDay initialTime = notTime;
@@ -176,6 +192,12 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
           numberFormatter.format(widget.habitData!.partialValue);
       unit.text = widget.habitData!.unit;
       selectedCategories = List.from(widget.habitData!.categories);
+
+      // Recurring habit fields
+      frequencyDays = widget.habitData!.frequencyDays;
+      startDate = widget.habitData!.startDate;
+      flexibleSchedule = widget.habitData!.flexibleSchedule;
+      notifyDaysBefore = widget.habitData!.notifyDaysBefore;
     }
 
     // Load categories when screen initializes
@@ -294,6 +316,10 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
                     partialValue: double.tryParse(partialValue.text) ?? 10.0,
                     unit: unit.text.toString(),
                     categories: selectedCategories,
+                    frequencyDays: frequencyDays,
+                    startDate: startDate,
+                    flexibleSchedule: flexibleSchedule,
+                    notifyDaysBefore: notifyDaysBefore,
                   );
                   final habitsManager =
                       Provider.of<HabitsManager>(context, listen: false);
@@ -324,6 +350,10 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
                     partialValue: double.tryParse(partialValue.text) ?? 10.0,
                     unit: unit.text.toString(),
                     categories: selectedCategories,
+                    frequencyDays: frequencyDays,
+                    startDate: startDate,
+                    flexibleSchedule: flexibleSchedule,
+                    notifyDaysBefore: notifyDaysBefore,
                   );
                   // For new habits, we need to get the habit ID and then update categories
                   // This will be handled by updating the addHabit method to accept categories
@@ -520,6 +550,194 @@ class _EditHabitScreenState extends State<EditHabitScreen> {
                         ],
                       ),
                     ),
+
+                    // Frequency Section
+                    ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 25),
+                      title: Text(S.of(context).frequency),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            onPressed: frequencyDays > 1
+                                ? () {
+                                    setState(() {
+                                      frequencyDays--;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                          Text(
+                            frequencyDays == 1
+                                ? S.of(context).daily
+                                : S.of(context).everyXDays(frequencyDays),
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                          IconButton(
+                            onPressed: frequencyDays < 365
+                                ? () {
+                                    setState(() {
+                                      frequencyDays++;
+                                    });
+                                  }
+                                : null,
+                            icon: const Icon(Icons.add_circle_outline),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Start Date (only shown for recurring habits)
+                    if (frequencyDays > 1)
+                      ListTile(
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 25),
+                        title: Text(S.of(context).startDate),
+                        trailing: InkWell(
+                          onTap: () async {
+                            final now = DateTime.now();
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: startDate.isBefore(now) ? now : startDate,
+                              firstDate: now,
+                              lastDate: now.add(const Duration(days: 365)),
+                            );
+                            if (picked != null) {
+                              setState(() {
+                                startDate = picked;
+                              });
+                            }
+                          },
+                          child: Text(
+                            DateFormat.yMMMd().format(startDate),
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    // Flexible Schedule (only shown for recurring habits)
+                    if (frequencyDays > 1)
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
+                          children: <Widget>[
+                            Checkbox(
+                              onChanged: (bool? value) {
+                                setState(() {
+                                  flexibleSchedule = value!;
+                                });
+                              },
+                              value: flexibleSchedule,
+                            ),
+                            Expanded(
+                              child: Text(S.of(context).shiftScheduleOnEarlyCompletion),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                showSmallTooltip(
+                                    context,
+                                    S.of(context).shiftScheduleOnEarlyCompletion,
+                                    S.of(context).shiftScheduleDescription);
+                              },
+                              icon: const Icon(
+                                Icons.info,
+                                color: Colors.grey,
+                                size: 20,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Notify Days Before (only shown for recurring habits with notifications)
+                    if (frequencyDays > 1 && notification)
+                      ListTile(
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: 25),
+                        title: Row(
+                          children: [
+                            Text(S.of(context).notifyDaysBefore),
+                            IconButton(
+                              onPressed: () {
+                                showSmallTooltip(
+                                    context,
+                                    S.of(context).notifyDaysBefore,
+                                    S.of(context).notifyDaysBeforeDescription);
+                              },
+                              icon: const Icon(
+                                Icons.info,
+                                color: Colors.grey,
+                                size: 20,
+                              ),
+                            ),
+                          ],
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              onPressed: notifyDaysBefore > 0
+                                  ? () {
+                                      setState(() {
+                                        notifyDaysBefore--;
+                                      });
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text(
+                              '$notifyDaysBefore',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                            IconButton(
+                              onPressed: notifyDaysBefore < frequencyDays - 1
+                                  ? () {
+                                      setState(() {
+                                        notifyDaysBefore++;
+                                      });
+                                    }
+                                  : null,
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Schedule Preview (only shown for recurring habits)
+                    if (frequencyDays > 1)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              S.of(context).nextScheduledDates,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: _getPreviewDates().map((date) {
+                                return Chip(
+                                  label: Text(
+                                    DateFormat.MMMd().format(date),
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                );
+                              }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
 
                     // Categories Section (conditionally shown)
                     Consumer<SettingsManager>(

@@ -461,5 +461,153 @@ void main() {
         });
       });
     });
+
+    group('Recurring Habits', () {
+      setUp(() async {
+        when(() => mockHabitRepository.getAllHabits())
+            .thenAnswer((_) async => []);
+        when(() => mockHabitRepository.createHabit(any()))
+            .thenAnswer((_) async => 1);
+        await habitsManager.initModel();
+      });
+
+      test('should add habit with recurring schedule', () async {
+        // Arrange
+        final startDate = DateTime(2026, 1, 15);
+
+        // Act
+        habitsManager.addHabit(
+          'Weekly Habit',
+          false,
+          '',
+          '',
+          '',
+          false,
+          false,
+          false,
+          const TimeOfDay(hour: 9, minute: 0),
+          '',
+          false,
+          '',
+          frequencyDays: 7,
+          startDate: startDate,
+          flexibleSchedule: false,
+          notifyDaysBefore: 1,
+        );
+        await Future.delayed(Duration.zero);
+
+        // Assert
+        expect(habitsManager.allHabits.length, 1);
+        expect(habitsManager.allHabits[0].habitData.frequencyDays, 7);
+        expect(habitsManager.allHabits[0].habitData.startDate, startDate);
+        expect(habitsManager.allHabits[0].habitData.flexibleSchedule, false);
+        expect(habitsManager.allHabits[0].habitData.notifyDaysBefore, 1);
+        expect(habitsManager.allHabits[0].habitData.isRecurring, true);
+      });
+
+      test('should add habit with flexible schedule', () async {
+        // Act
+        habitsManager.addHabit(
+          'Flexible Habit',
+          false,
+          '',
+          '',
+          '',
+          false,
+          false,
+          false,
+          const TimeOfDay(hour: 9, minute: 0),
+          '',
+          false,
+          '',
+          frequencyDays: 3,
+          flexibleSchedule: true,
+        );
+        await Future.delayed(Duration.zero);
+
+        // Assert
+        expect(habitsManager.allHabits[0].habitData.flexibleSchedule, true);
+      });
+
+      test('should edit recurring habit fields', () async {
+        // Arrange
+        when(() => mockHabitRepository.updateHabit(any()))
+            .thenAnswer((_) async {});
+
+        habitsManager.addHabit(
+          'Original Habit',
+          false,
+          '',
+          '',
+          '',
+          false,
+          false,
+          false,
+          const TimeOfDay(hour: 9, minute: 0),
+          '',
+          false,
+          '',
+          frequencyDays: 2,
+        );
+        await Future.delayed(Duration.zero);
+        habitsManager.allHabits[0].habitData.id = 1;
+
+        // Act
+        final updatedData = HabitData(
+          id: 1,
+          position: 0,
+          title: 'Updated Habit',
+          twoDayRule: false,
+          cue: '',
+          routine: '',
+          reward: '',
+          showReward: false,
+          advanced: false,
+          notification: false,
+          notTime: const TimeOfDay(hour: 9, minute: 0),
+          events: SplayTreeMap<DateTime, List>(),
+          sanction: '',
+          showSanction: false,
+          accountant: '',
+          frequencyDays: 5,
+          startDate: DateTime(2026, 2, 1),
+          flexibleSchedule: true,
+          notifyDaysBefore: 2,
+        );
+        habitsManager.editHabit(updatedData);
+
+        // Assert
+        expect(habitsManager.allHabits[0].habitData.frequencyDays, 5);
+        expect(
+            habitsManager.allHabits[0].habitData.startDate, DateTime(2026, 2, 1));
+        expect(habitsManager.allHabits[0].habitData.flexibleSchedule, true);
+        expect(habitsManager.allHabits[0].habitData.notifyDaysBefore, 2);
+        verify(() => mockHabitRepository.updateHabit(any())).called(1);
+      });
+
+      test('should default to daily if no frequency specified', () async {
+        // Act
+        habitsManager.addHabit(
+          'Default Daily',
+          false,
+          '',
+          '',
+          '',
+          false,
+          false,
+          false,
+          const TimeOfDay(hour: 9, minute: 0),
+          '',
+          false,
+          '',
+        );
+        await Future.delayed(Duration.zero);
+
+        // Assert
+        expect(habitsManager.allHabits[0].habitData.frequencyDays, 1);
+        expect(habitsManager.allHabits[0].habitData.isDaily, true);
+        expect(habitsManager.allHabits[0].habitData.isRecurring, false);
+      });
+    });
   });
 }

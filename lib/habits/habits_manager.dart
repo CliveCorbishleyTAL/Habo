@@ -216,7 +216,11 @@ class HabitsManager extends ChangeNotifier {
       double targetValue = 1.0,
       double partialValue = 1.0,
       String unit = '',
-      List<Category> categories = const []}) {
+      List<Category> categories = const [],
+      int frequencyDays = 1,
+      DateTime? startDate,
+      bool flexibleSchedule = false,
+      int notifyDaysBefore = 0}) {
     Habit newHabit = Habit(
       habitData: HabitData(
         position: allHabits.length,
@@ -238,6 +242,10 @@ class HabitsManager extends ChangeNotifier {
         partialValue: partialValue,
         unit: unit,
         categories: categories,
+        frequencyDays: frequencyDays,
+        startDate: startDate ?? DateTime.now(),
+        flexibleSchedule: flexibleSchedule,
+        notifyDaysBefore: notifyDaysBefore,
       ),
     );
     _habitRepository.createHabit(newHabit).then(
@@ -284,6 +292,10 @@ class HabitsManager extends ChangeNotifier {
     hab.habitData.unit = habitData.unit;
     hab.habitData.categories = habitData.categories;
     hab.habitData.archived = habitData.archived;
+    hab.habitData.frequencyDays = habitData.frequencyDays;
+    hab.habitData.startDate = habitData.startDate;
+    hab.habitData.flexibleSchedule = habitData.flexibleSchedule;
+    hab.habitData.notifyDaysBefore = habitData.notifyDaysBefore;
     _habitRepository.updateHabit(hab);
     if (habitData.notification) {
       _notificationService?.setHabitNotification(
